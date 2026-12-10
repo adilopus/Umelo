@@ -14,6 +14,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageShell } from "@/components/ui/PageShell";
 import { Button } from "@/components/ui/Button";
+import { isBoolean, useSessionState } from "@/lib/sessionState";
 import {
   applyOrderFilters,
   availableSubcategories,
@@ -22,6 +23,7 @@ import {
   DATE_PERIODS,
   EMPTY_ORDER_FILTERS,
   ORDER_SORTS,
+  ORDER_STATUS_FILTERS,
   sortOrders,
   type OrderDatePeriod,
   type OrderFilters,
@@ -30,6 +32,34 @@ import {
 
 function formatBudgetValue(value: number): string {
   return value.toLocaleString("ru-RU");
+}
+
+const FILTERS_KEY = "umelo-orders-filters-v1";
+const SORT_KEY = "umelo-orders-sort-v1";
+const EXPANDED_KEY = "umelo-orders-expanded-v1";
+
+function isOrderSort(value: unknown): value is OrderSort {
+  return typeof value === "string" && ORDER_SORTS.some((option) => option.id === value);
+}
+
+function isOrderFilters(value: unknown): value is OrderFilters {
+  if (!value || typeof value !== "object") return false;
+  const stored = value as Record<string, unknown>;
+  const stringKeys: (keyof OrderFilters)[] = [
+    "query",
+    "category",
+    "subcategory",
+    "budgetMin",
+    "budgetMax",
+    "location",
+    "maxDistanceKm",
+    "dateFrom",
+    "dateTo",
+  ];
+  if (!stringKeys.every((key) => typeof stored[key] === "string")) return false;
+  if (!DATE_PERIODS.some((period) => period.id === stored.period)) return false;
+  if (!ORDER_STATUS_FILTERS.some((status) => status.id === stored.status)) return false;
+  return true;
 }
 
 /**
@@ -44,9 +74,15 @@ export default function OrdersCatalogPage() {
   const orders = useAppStore((s) => s.orders);
   const responses = useAppStore((s) => s.responses);
 
-  const [filters, setFilters] = useState<OrderFilters>(EMPTY_ORDER_FILTERS);
-  const [sort, setSort] = useState<OrderSort>("new");
-  const [expanded, setExpanded] = useState(false);
+  // Фильтры и сортировка переживают переход на карточку и обратно: иначе
+  // после каждого заказа настройки приходилось выставлять заново.
+  const [filters, setFilters] = useSessionState<OrderFilters>(
+    FILTERS_KEY,
+    EMPTY_ORDER_FILTERS,
+    isOrderFilters
+  );
+  const [sort, setSort] = useSessionState<OrderSort>(SORT_KEY, "new", isOrderSort);
+  const [expanded, setExpanded] = useSessionState<boolean>(EXPANDED_KEY, false, isBoolean);
 
   const respondedIds = useMemo(
     () => new Set(responses.map((r) => r.orderId)),

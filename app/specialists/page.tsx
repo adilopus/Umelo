@@ -12,6 +12,7 @@ import { SPECIALIST_ME } from "@/lib/mockSpecialists";
 import { pluralize } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageShell } from "@/components/ui/PageShell";
+import { isString, useSessionState } from "@/lib/sessionState";
 
 const FILTERS = [
   "Все",
@@ -34,15 +35,27 @@ const SORTS: { id: SortId; label: string }[] = [
   { id: "distance", label: "Ближе" },
 ];
 
+const QUERY_KEY = "umelo-specialists-query-v1";
+const FILTER_KEY = "umelo-specialists-filter-v1";
+const SORT_KEY = "umelo-specialists-sort-v1";
+
+function isSpecialistFilter(value: unknown): value is (typeof FILTERS)[number] {
+  return typeof value === "string" && (FILTERS as readonly string[]).includes(value);
+}
+
+function isSpecialistSort(value: unknown): value is SortId {
+  return typeof value === "string" && SORTS.some((option) => option.id === value);
+}
+
 export default function SpecialistsPage() {
   const role = useAppStore((s) => s.role);
   const specialists = useAppStore((s) => s.specialists);
   const orders = useAppStore((s) => s.orders);
   const offers = useAppStore((s) => s.offers);
 
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("Все");
-  const [sort, setSort] = useState<SortId>("rating");
+  const [query, setQuery] = useSessionState<string>(QUERY_KEY, "", isString);
+  const [filter, setFilter] = useSessionState<(typeof FILTERS)[number]>(FILTER_KEY, "Все", isSpecialistFilter);
+  const [sort, setSort] = useSessionState<SortId>(SORT_KEY, "rating", isSpecialistSort);
   const [proposing, setProposing] = useState<string | null>(null);
   const [justSent, setJustSent] = useState<string | null>(null);
   // ?orderId=... читаем уже на клиенте: страница остаётся статически
