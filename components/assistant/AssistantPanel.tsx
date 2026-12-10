@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { usePathname } from "next/navigation";
-import { Loader2, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { Check, ClipboardList, Copy, Loader2, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { useAppStore } from "@/lib/store";
+import { formatBudget, formatDeadline, formatNumber } from "@/lib/format";
 
 type Role = "user" | "assistant";
 type Message = { id: string; role: Role; content: string };
@@ -47,17 +49,46 @@ export function AssistantPanel() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notConfigured, setNotConfigured] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const restoredRef = useRef(false);
+  const copyTimer = useRef<number | null>(null);
 
   // В чате кнопка перекрывает поле ввода, а в «Моих заказах» — плавающую
   // кнопку нового заказа. Там помощник не показываем: он не должен мешать
   // главному действию экрана.
   const hidden = pathname.startsWith("/chats/") || pathname === "/my-orders";
+
+  // На карточке заказа помощник может опереться на её данные. Берём заказ из
+  // того же хранилища, что и страница, — отдельного запроса не нужно.
+  const orderId = /^\/orders\/([^/]+)$/.exec(pathname)?.[1] ?? null;
+  const order = useAppStore((state) =>
+    orderId ? state.orders.find((item) => item.id === orderId) : undefined
+  );
+
+  // Черновик строится из реальных полей заказа и только подставляется в поле
+  // ввода: человек сам решает, что отправить. Описание обрезаем — остальное
+  // всё равно не поместится в лимит сообщения.
+  const orderDraft = order
+    ? [
+        `Помоги доработать заказ «${order.serviceName}».`,
+        `Адрес: ${order.address}.`,
+        `Категория: ${order.category} — ${order.subcategory}.`,
+        `Площадь: ${formatNumber(order.areaSqm)} м².`,
+        `Бюджет: ${formatBudget(order.budgetMin, order.budgetMax)}.`,
+        `Срок: ${formatDeadline(order.deadlineDays)}.`,
+        order.description
+          ? `Описание: ${order.description.slice(0, 600)}${order.description.length > 600 ? "…" : ""}`
+          : "",
+        "Подскажи, что стоит уточнить и как переписать описание, чтобы исполнители откликались.",
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : null;
 
   // История восстанавливается после монтирования, а не в useState: начальный
   // HTML на сервере всегда пустой, иначе React ругался бы на расхождение.
@@ -142,7 +173,13 @@ export function AssistantPanel() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, sending]);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    },
+    []
+  );
 
   // Ушли на экран, где помощник скрыт, — панель не должна висеть «открытой»
   // и снова появляться при возврате.
@@ -238,6 +275,42 @@ export function AssistantPanel() {
     launcherRef.current?.focus();
   }
 
+  // Копирование с запасным путём: на http (без secure context) Clipboard API
+  // может быть недоступен, тогда копируем через скрытое поле.
+  async function copyMessage(message: Message) {
+    const text = message.content;
+    if (!text) return;
+
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      try {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        copied = document.execCommand("copy");
+        area.remove();
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied) {
+      setError("Не удалось скопировать. Выделите текст вручную.");
+      return;
+    }
+
+    setCopiedId(message.id);
+    if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopiedId(null), 1800);
+  }
+
   // Панель ведёт себя как диалог: Tab не уходит на страницу под ней.
   function onPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
     if (event.key !== "Tab") return;
@@ -324,6 +397,20 @@ export function AssistantPanel() {
           >
             {messages.length === 0 && !notConfigured && (
               <div className="space-y-3">
+                {orderDraft && (
+                  <button
+                    type="button"
+                    data-testid="assistant-order-context"
+                    onClick={() => {
+                      setInput(orderDraft);
+                      setError(null);
+                      inputRef.current?.focus();
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full border border-accent bg-surface px-3 py-2 text-left text-xs font-bold text-ink transition hover:border-accent-dark hover:bg-accent hover:text-ink"
+                  >
+                    <ClipboardList size={14} /> Помочь с этим заказом
+                  </button>
+                )}
                 <p className="text-sm leading-relaxed text-ink-soft">
                   Помогу описать задачу, разложить работу на этапы и подсказать, в каком разделе что искать.
                 </p>
@@ -342,26 +429,47 @@ export function AssistantPanel() {
               </div>
             )}
 
-            {messages.map((message) => (
-              <div
-                key={message.id}
-                className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
-              >
-                <p
-                  className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
-                    message.role === "user"
-                      ? "rounded-br-md bg-accent text-ink"
-                      : "rounded-bl-md bg-surface text-ink-soft"
-                  }`}
-                >
-                  {message.content || (
-                    <span className="inline-flex items-center gap-2 text-ink-faint">
-                      <Loader2 size={14} className="animate-spin" /> печатает…
-                    </span>
-                  )}
-                </p>
-              </div>
-            ))}
+            {messages.map((message) => {
+              const isUser = message.role === "user";
+              return (
+                <div key={message.id} className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+                  <div
+                    className={`group flex max-w-[85%] flex-col ${isUser ? "items-end" : "items-start"}`}
+                  >
+                    <p
+                      className={`whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                        isUser ? "rounded-br-md bg-accent text-ink" : "rounded-bl-md bg-surface text-ink-soft"
+                      }`}
+                    >
+                      {message.content || (
+                        <span className="inline-flex items-center gap-2 text-ink-faint">
+                          <Loader2 size={14} className="animate-spin" /> печатает…
+                        </span>
+                      )}
+                    </p>
+                    {!isUser && message.content && (
+                      <button
+                        type="button"
+                        data-testid="assistant-copy"
+                        onClick={() => void copyMessage(message)}
+                        aria-label={copiedId === message.id ? "Скопировано" : "Скопировать ответ"}
+                        className="mt-1 inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-ink-faint transition hover:bg-surface hover:text-ink focus-visible:bg-surface focus-visible:text-ink lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+                      >
+                        {copiedId === message.id ? (
+                          <>
+                            <Check size={12} /> Скопировано
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={12} /> Скопировать
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
 
             {notConfigured && (
               <div className="rounded-xl border border-line bg-surface px-3.5 py-3 text-sm text-ink-soft">
