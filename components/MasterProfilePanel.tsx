@@ -191,7 +191,7 @@ export function MasterProfilePanel() {
           <div key={item.id} className="flex gap-3 rounded-xl border border-line p-3">
             <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-surface">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.coverUrl} alt="" className="h-full w-full object-cover" />
+              <img src={item.coverUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-ink">{item.title}</p>

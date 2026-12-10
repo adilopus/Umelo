@@ -1,0 +1,21 @@
+[Unit]
+Description=UMELO (Next.js)
+After=network.target
+
+[Service]
+Type=simple
+User=umelo
+Group=umelo
+WorkingDirectory=/var/www/umelo
+Environment=NODE_ENV=production
+Environment=PORT=3000
+# Слушаем только локальный адрес: наружу приложение не выставляется,
+# порт 3000 закрыт файрволом, весь внешний трафик идёт через Nginx.
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

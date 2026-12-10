@@ -11,6 +11,8 @@ function SafeImage({ src, alt, className }: { src: string; alt: string; classNam
     <img
       src={src}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       className={className}
       onError={(e) => {
         e.currentTarget.src = "/icons/logo-mark.png";

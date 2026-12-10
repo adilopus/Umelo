@@ -113,7 +113,7 @@ export function ProjectOrderDrawer({ onClose, projectTitle, projectLocation, pro
         <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
           <div className="rounded-2xl border border-line bg-surface p-4">
             <div className="flex items-center gap-3">
-              <img src={projectImage} alt="" className="h-16 w-20 rounded-xl object-cover" />
+              <img src={projectImage} alt="" loading="lazy" decoding="async" className="h-16 w-20 rounded-xl object-cover" />
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-wide text-ink-faint">Из проекта</p>
                 <p className="mt-1 truncate text-sm font-extrabold text-ink">{projectTitle}</p>

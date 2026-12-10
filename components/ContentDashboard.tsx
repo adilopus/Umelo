@@ -228,7 +228,7 @@ export function ContentDashboard({ role }: { role: ContentRole }) {
             <div key={a.id} className="flex items-center gap-3 rounded-xl border border-line p-2.5">
               <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={a.coverUrl} alt="" className="h-full w-full object-cover" />
+                <img src={a.coverUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-ink">{a.title}</p>

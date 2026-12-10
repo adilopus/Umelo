@@ -31,7 +31,7 @@ export function PromoCard({
       }`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={article.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <img src={article.coverUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
       <span className="absolute left-3 top-3 rounded-full bg-paper/90 px-2 py-0.5 text-xs font-semibold text-ink">
         Реклама

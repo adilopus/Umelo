@@ -89,7 +89,7 @@ export function PersonalDataPanel() {
         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-surface">
           {draft.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={draft.avatarUrl} alt="" className="h-full w-full object-cover" />
+            <img src={draft.avatarUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
               <UserIcon size={28} className="text-ink-faint" />

@@ -34,7 +34,7 @@ export function ArticleCard({
     >
       <div className="relative aspect-[5/3] w-full overflow-hidden bg-ink">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={article.coverUrl} alt="" className="h-full w-full object-cover" />
+        <img src={article.coverUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
         <span className="absolute left-2 top-2 rounded-full bg-ink/80 px-2 py-0.5 text-xs font-semibold text-white">
           {KIND_LABELS[article.kind]}
         </span>

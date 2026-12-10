@@ -44,7 +44,7 @@ function shuffle<T>(list: T[]) {
 }
 
 function SafeImage({ src, alt = "", className = "", fallback = "/icons/logo-mark.png" }: { src: string; alt?: string; className?: string; fallback?: string }) {
-  return <img src={src} alt={alt} className={className} onError={(e) => { const img = e.currentTarget; if (!img.dataset.fallback) { img.dataset.fallback = "1"; img.src = fallback; img.classList.add("object-contain", "p-4", "opacity-60"); } }} />;
+  return <img src={src} alt={alt} loading="lazy" decoding="async" className={className} onError={(e) => { const img = e.currentTarget; if (!img.dataset.fallback) { img.dataset.fallback = "1"; img.src = fallback; img.classList.add("object-contain", "p-4", "opacity-60"); } }} />;
 }
 
 function Avatar({ name, image, large = false }: { name: string; image?: string; large?: boolean }) {
