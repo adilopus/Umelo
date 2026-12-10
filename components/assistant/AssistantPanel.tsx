@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { usePathname } from "next/navigation";
 import { Loader2, RotateCcw, Send, Sparkles, X } from "lucide-react";
 
@@ -19,6 +20,14 @@ const ERRORS: Record<string, string> = {
   upstream_error: "Помощник временно недоступен. Попробуйте чуть позже.",
   upstream_unreachable: "Помощник временно недоступен. Попробуйте чуть позже.",
 };
+
+// Переписка живёт в sessionStorage: переживает перезагрузку и переходы, но
+// закрывается вместе с вкладкой — помощник не копит историю на устройстве.
+const STORAGE_KEY = "umelo-assistant-v1";
+const MAX_STORED_MESSAGES = 40;
+const MAX_STORED_CHARS = 12000;
+const INPUT_MAX_CHARS = 4000;
+const INPUT_MAX_HEIGHT = 112;
 
 let sequence = 0;
 const nextId = () => `m${++sequence}`;
@@ -41,16 +50,89 @@ export function AssistantPanel() {
 
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const launcherRef = useRef<HTMLButtonElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const restoredRef = useRef(false);
+
+  // В чате кнопка перекрывает поле ввода, а в «Моих заказах» — плавающую
+  // кнопку нового заказа. Там помощник не показываем: он не должен мешать
+  // главному действию экрана.
+  const hidden = pathname.startsWith("/chats/") || pathname === "/my-orders";
+
+  // История восстанавливается после монтирования, а не в useState: начальный
+  // HTML на сервере всегда пустой, иначе React ругался бы на расхождение.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return;
+
+      const restored: Message[] = [];
+      for (const item of parsed) {
+        if (!item || typeof item !== "object") continue;
+        const { role, content } = item as Record<string, unknown>;
+        if ((role === "user" || role === "assistant") && typeof content === "string" && content.trim()) {
+          restored.push({ id: nextId(), role, content });
+        }
+      }
+      if (restored.length > 0) setMessages(restored);
+    } catch {
+      // Приватный режим или испорченное значение — просто начинаем заново.
+    } finally {
+      // Только после попытки восстановления эффект сохранения имеет смысл:
+      // иначе первый проход затёр бы историю пустым списком.
+      restoredRef.current = true;
+    }
+  }, []);
+
+  // Сохраняем только законченные сообщения и только когда ответ не идёт:
+  // иначе на диск попадали бы куски потока. Хвост старых сообщений отрезаем,
+  // чтобы запись не росла бесконечно.
+  useEffect(() => {
+    if (!restoredRef.current || sending) return;
+
+    const finished = messages.filter((message) => message.content.trim());
+    const kept: Message[] = [];
+    let total = 0;
+    for (let i = finished.length - 1; i >= 0; i--) {
+      const message = finished[i];
+      if (kept.length >= MAX_STORED_MESSAGES) break;
+      total += message.content.length;
+      if (total > MAX_STORED_CHARS) break;
+      kept.unshift(message);
+    }
+
+    try {
+      if (kept.length > 0) {
+        sessionStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(kept.map(({ role, content }) => ({ role, content })))
+        );
+      } else {
+        sessionStorage.removeItem(STORAGE_KEY);
+      }
+    } catch {
+      // Нет доступа к хранилищу — история просто не переживёт перезагрузку.
+    }
+  }, [messages, sending]);
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
 
+  // Поле ввода растёт под текст до предела, дальше появляется прокрутка.
+  useEffect(() => {
+    const field = inputRef.current;
+    if (!field || !open) return;
+    field.style.height = "auto";
+    field.style.height = `${Math.min(field.scrollHeight, INPUT_MAX_HEIGHT)}px`;
+  }, [input, open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -61,6 +143,12 @@ export function AssistantPanel() {
   }, [messages, sending]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  // Ушли на экран, где помощник скрыт, — панель не должна висеть «открытой»
+  // и снова появляться при возврате.
+  useEffect(() => {
+    if (hidden) setOpen(false);
+  }, [hidden]);
 
   async function send(text: string) {
     const content = text.trim();
@@ -145,17 +233,39 @@ export function AssistantPanel() {
     inputRef.current?.focus();
   }
 
-  // В чате кнопка перекрывает поле ввода, а в «Моих заказах» — плавающую
-  // кнопку нового заказа. Там помощник не показываем: он не должен мешать
-  // главному действию экрана.
-  if (pathname.startsWith("/chats/") || pathname === "/my-orders") return null;
+  function close() {
+    setOpen(false);
+    launcherRef.current?.focus();
+  }
+
+  // Панель ведёт себя как диалог: Tab не уходит на страницу под ней.
+  function onPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+    if (event.key !== "Tab") return;
+    const focusable = event.currentTarget.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), a[href]'
+    );
+    if (focusable.length === 0) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  if (hidden) return null;
 
   return (
     <>
       <button
+        ref={launcherRef}
         type="button"
         data-testid="assistant-launcher"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => (open ? close() : setOpen(true))}
         aria-expanded={open}
         aria-controls="assistant-panel"
         aria-label={open ? "Закрыть помощника" : "Открыть помощника UMELO"}
@@ -170,7 +280,9 @@ export function AssistantPanel() {
           id="assistant-panel"
           role="dialog"
           aria-label="Помощник UMELO"
+          aria-modal={false}
           data-status={sending ? "sending" : "idle"}
+          onKeyDown={onPanelKeyDown}
           className="fixed inset-x-3 bottom-36 z-40 flex max-h-[65vh] flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-pop lg:inset-x-auto lg:bottom-24 lg:right-6 lg:max-h-[560px] lg:w-[380px]"
         >
           <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
@@ -191,7 +303,7 @@ export function AssistantPanel() {
               )}
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={close}
                 aria-label="Свернуть"
                 className="flex h-9 w-9 items-center justify-center rounded-full text-ink-faint transition hover:bg-surface hover:text-ink"
               >
@@ -200,7 +312,16 @@ export function AssistantPanel() {
             </div>
           </header>
 
-          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" data-testid="assistant-log">
+          <div
+            ref={listRef}
+            className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+            data-testid="assistant-log"
+            role="log"
+            aria-label="Переписка с помощником"
+            aria-live="polite"
+            aria-relevant="additions"
+            aria-busy={sending}
+          >
             {messages.length === 0 && !notConfigured && (
               <div className="space-y-3">
                 <p className="text-sm leading-relaxed text-ink-soft">
@@ -280,6 +401,9 @@ export function AssistantPanel() {
                 }
               }}
               rows={1}
+              maxLength={INPUT_MAX_CHARS}
+              enterKeyHint="send"
+              autoComplete="off"
               placeholder="Опишите задачу…"
               aria-label="Сообщение помощнику"
               data-testid="assistant-input"
