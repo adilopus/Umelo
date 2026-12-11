@@ -52,7 +52,7 @@ export function DesktopTopNav() {
   }
 
   return (
-    <header className="sticky top-0 z-30 hidden border-b border-night-line bg-night text-white shadow-nav lg:block">
+    <header className="sticky top-0 z-30 hidden border-b border-night-line bg-night text-white shadow-nav md:block">
       <div className="mx-auto max-w-shell px-6">
         <div className="flex h-14 items-center gap-4">
           <Link href="/feed" className="flex shrink-0 items-center gap-2" aria-label="UMELO">

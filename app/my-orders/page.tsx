@@ -52,7 +52,7 @@ export default function MyOrdersPage() {
 
   if (role === "admin") {
     return (
-      <main className="flex-1">
+      <main className="flex flex-1 flex-col">
         <PageShell>
           <PageHeader
             eyebrow="Создавай, реализовывай!"
@@ -77,17 +77,17 @@ export default function MyOrdersPage() {
     const myResponseOrders = orders.filter((o) => respondedOrderIds.has(o.id));
 
     return (
-      <main className="flex-1">
+      <main className="flex flex-1 flex-col">
         <PageShell padBottom="pb-12">
           <PageHeader
             title="Мои отклики"
             subtitle={`${myResponseOrders.length} ${pluralize(myResponseOrders.length, "отклик", "отклика", "откликов")}`}
             actions={
               <>
-                <Link href="/orders" className="hidden rounded-xl bg-accent-soft px-3 py-2 text-xs font-bold text-accent-ink lg:block">
+                <Link href="/orders" className="hidden rounded-xl bg-accent-soft px-3 py-2 text-xs font-bold text-accent-ink md:block">
                   Все заказы
                 </Link>
-                <Link href="/offers" className="hidden rounded-xl bg-accent-soft px-3 py-2 text-xs font-bold text-accent-ink lg:block">Предложения</Link>
+                <Link href="/offers" className="hidden rounded-xl bg-accent-soft px-3 py-2 text-xs font-bold text-accent-ink md:block">Предложения</Link>
               </>
             }
           />
@@ -151,7 +151,7 @@ export default function MyOrdersPage() {
   }
 
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-12">
         <PageHeader
           eyebrow="Создавай, реализовывай!"
@@ -176,7 +176,7 @@ export default function MyOrdersPage() {
               found={visible.length}
             />
 
-            <div className="grid gap-3 lg:grid-cols-2">
+            <div className="grid gap-3 md:grid-cols-2">
               {visible.length === 0 && (
                 <p className="py-8 text-center text-sm text-ink-soft">
                   Ни один заказ не подходит под выбранные фильтры.
@@ -323,7 +323,7 @@ export default function MyOrdersPage() {
           у заказчика логично сразу предложить создать ещё один, а не
           заставлять возвращаться в Ленту. Только мобильный, только для
           заказчика (эта ветка) — десктоп уже имеет кнопку в шапке. */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-20 mx-auto flex max-w-md justify-end px-4 lg:hidden">
+      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-20 mx-auto flex max-w-md justify-end px-4 md:hidden">
         <Link
           href="/orders/new"
           aria-label="Разместить заказ"

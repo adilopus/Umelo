@@ -127,11 +127,23 @@ export default function OrderDetailPage() {
   }
 
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-28">
+        {/* На широком экране — две колонки: фото слева, детали справа. Так
+            карточка не растягивается на всю ширину и не превращается в
+            гигантскую обложку на тысячу пикселей по высоте. */}
+        <div
+          className={
+            order.media.length > 0
+              ? "md:mx-auto md:max-w-page md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start md:gap-8"
+              : "md:mx-auto md:max-w-content"
+          }
+        >
+        <div className="md:col-span-2">
         <PageHeader back fallbackHref="/orders" title={order.serviceName} />
+        </div>
         {order.media.length > 0 && (
-          <div className="relative aspect-[4/3] w-full bg-ink">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-ink md:sticky md:top-24">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={order.media[activeMedia]?.dataUrl}
@@ -154,7 +166,7 @@ export default function OrderDetailPage() {
           </div>
         )}
 
-        <div className="space-y-4 px-4 pb-4 pt-6 sm:px-6 lg:px-8">
+        <div className="mt-4 space-y-4 md:mt-0">
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={copyCode}
@@ -428,6 +440,7 @@ export default function OrderDetailPage() {
               </p>
             </div>
           )}
+        </div>
         </div>
       </PageShell>
     </main>

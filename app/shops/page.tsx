@@ -3,6 +3,7 @@
 import { ArrowRight, Package, Search, ShoppingBag, Tag } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageShell } from "@/components/ui/PageShell";
+import { BottomNav } from "@/components/BottomNav";
 
 const products = [
   ["Плитка Italon", "от €24,90 / м²", "−15%"],
@@ -13,7 +14,7 @@ const products = [
 
 export default function ShopsPage() {
   return (
-    <main>
+    <main className="flex flex-1 flex-col">
       <PageShell>
         <PageHeader
           eyebrow="Маркет UMELO"
@@ -29,7 +30,7 @@ export default function ShopsPage() {
           </div>
         </PageHeader>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {products.map(([name, price, badge]) => (
             <article key={name} className="rounded-2xl border border-line bg-paper p-4">
               <div className="flex h-32 items-center justify-center rounded-xl">
@@ -64,6 +65,8 @@ export default function ShopsPage() {
           </button>
         </div>
       </PageShell>
+
+      <BottomNav />
     </main>
   );
 }

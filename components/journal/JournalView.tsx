@@ -59,7 +59,7 @@ export function JournalView() {
           tab === PROJECTS_TAB ? (
             <Link
               href="/orders/new"
-              className="hidden items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-xs font-extrabold text-night lg:flex"
+              className="hidden items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-xs font-extrabold text-night md:flex"
             >
               <Plus size={15} /> Добавить проект
             </Link>
@@ -135,7 +135,7 @@ function ArticlesList() {
         </ScrollRow>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
         {items.map((article) => (
           <ArticleCard key={article.id} article={article} fullWidth />
         ))}

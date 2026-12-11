@@ -22,7 +22,7 @@ function JournalFallback() {
 
 export default function ArticlesPage() {
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-12">
         <Suspense fallback={<JournalFallback />}>
           <JournalView />

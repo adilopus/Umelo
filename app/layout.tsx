@@ -16,5 +16,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#F5C400", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="ru"><body className="font-body bg-paper text-ink antialiased"><ServiceWorkerRegister /><div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col lg:max-w-none"><DesktopTopNav />{children}<SiteFooter /><ScrollTopButton /><AssistantPanel /></div></body></html>;
+  return <html lang="ru"><body className="font-body bg-paper text-ink antialiased"><ServiceWorkerRegister /><div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col md:max-w-none"><DesktopTopNav />{children}<SiteFooter /><ScrollTopButton /><AssistantPanel /></div></body></html>;
 }

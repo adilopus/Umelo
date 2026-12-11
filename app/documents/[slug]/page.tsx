@@ -27,7 +27,7 @@ export default function DocumentPage({ params }: { params: { slug: string } }) {
   const others = legalDocs.filter((item) => item.slug !== doc.slug);
 
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-12">
         <PageHeader
           back
@@ -48,10 +48,10 @@ export default function DocumentPage({ params }: { params: { slug: string } }) {
 
           {doc.sections.map((section) => (
             <section key={section.heading} className="mt-8 first:mt-6">
-              <h2 className="font-display text-lg font-extrabold text-ink lg:text-xl">{section.heading}</h2>
+              <h2 className="font-display text-lg font-extrabold text-ink md:text-xl">{section.heading}</h2>
 
               {section.paragraphs?.map((paragraph) => (
-                <p key={paragraph} className="mt-3 text-sm leading-relaxed text-ink-soft lg:text-base">
+                <p key={paragraph} className="mt-3 text-sm leading-relaxed text-ink-soft md:text-base">
                   {paragraph}
                 </p>
               ))}
@@ -59,7 +59,7 @@ export default function DocumentPage({ params }: { params: { slug: string } }) {
               {section.list && (
                 <ul className="mt-3 space-y-2">
                   {section.list.map((item) => (
-                    <li key={item} className="flex gap-3 text-sm leading-relaxed text-ink-soft lg:text-base">
+                    <li key={item} className="flex gap-3 text-sm leading-relaxed text-ink-soft md:text-base">
                       <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                       <span>{item}</span>
                     </li>

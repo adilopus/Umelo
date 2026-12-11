@@ -19,7 +19,7 @@ export default function ChatsListPage() {
   const chatOrders = orders.filter((o) => chatOrderIds.has(o.id));
 
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-12">
         <PageHeader title="Чаты" />
         {chatOrders.length === 0 && (
@@ -28,7 +28,7 @@ export default function ChatsListPage() {
             <p className="text-sm text-ink-soft">Здесь появятся переговоры по заказам и предложениям.</p>
           </div>
         )}
-        <div className="grid gap-2 lg:grid-cols-2">
+        <div className="grid gap-2 md:grid-cols-2">
           {chatOrders.map((order) => {
             const last = messages.filter((m) => m.orderId === order.id).slice(-1)[0];
             const offer = offers.find((o) => o.orderId === order.id && ["pending", "snoozed", "accepted"].includes(o.status));

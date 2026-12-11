@@ -28,7 +28,7 @@ export function ScrollTopButton() {
       aria-label="Наверх"
       data-testid="scroll-top"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-20 left-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-paper/95 text-ink-soft shadow-pop backdrop-blur transition hover:bg-surface hover:text-ink active:scale-95 lg:bottom-6 lg:left-6"
+      className="fixed bottom-20 left-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-paper/95 text-ink-soft shadow-pop backdrop-blur transition hover:bg-surface hover:text-ink active:scale-95 md:bottom-6 md:left-6"
     >
       <ArrowUp size={18} />
     </button>

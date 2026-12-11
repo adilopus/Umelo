@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, MessageCircle, Plus, ThumbsUp } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageShell } from "@/components/ui/PageShell";
+import { BottomNav } from "@/components/BottomNav";
 
 const discussions = [
   ["Как правильно утеплить фасад перед штукатуркой?", "Анна Коваль", "24", "8"],
@@ -13,7 +14,7 @@ const discussions = [
 
 export default function CommunityPage() {
   return (
-    <main>
+    <main className="flex flex-1 flex-col">
       <PageShell>
         <PageHeader
           eyebrow="Общение"
@@ -52,6 +53,8 @@ export default function CommunityPage() {
           ))}
         </div>
       </PageShell>
+
+      <BottomNav />
     </main>
   );
 }

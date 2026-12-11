@@ -41,9 +41,13 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-12">
         <PageHeader title="Профиль" />
+
+        {/* Формы профиля на широком экране не растягиваем на всю ширину:
+            поля ввода и кнопки остаются в удобной колонке. */}
+        <div className="max-w-form space-y-4">
         {isAuthenticated ? (
           <div className="flex items-center gap-3 rounded-2xl border border-line p-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-surface">
@@ -183,6 +187,7 @@ export default function ProfilePage() {
         <div className="rounded-2xl border border-line p-4 text-xs text-ink-soft">
           Верификация через Госуслуги/СБП пока не подключена в этой демо-версии — добавляется
           на следующем этапе разработки.
+        </div>
         </div>
       </PageShell>
 

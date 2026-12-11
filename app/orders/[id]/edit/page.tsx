@@ -44,7 +44,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
 
 function Guard({ title, text, backHref }: { title: string; text: string; backHref: string }) {
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-10">
         <p className="font-display text-base font-bold">{title}</p>
         <p className="mt-2 text-sm text-ink-soft">{text}</p>
@@ -207,7 +207,7 @@ export default function EditOrderPage() {
   }
 
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-12">
         <PageHeader
           back
@@ -502,7 +502,7 @@ export default function EditOrderPage() {
         </div>
       </PageShell>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper px-4 py-3 lg:static lg:border-0 lg:bg-transparent lg:px-0">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper px-4 py-3 md:static md:border-0 md:bg-transparent md:px-0">
         <div className="mx-auto flex max-w-form gap-2">
           <Button
             variant="outline"

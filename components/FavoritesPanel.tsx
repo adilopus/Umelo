@@ -26,7 +26,7 @@ export function FavoritesPanel() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
       {favorites.map((a) =>
         a.kind === "promo" ? (
           <PromoCard key={a.id} article={a} fullWidth />

@@ -19,7 +19,7 @@ export function BottomNav() {
   ];
 
   return (
-    <nav className="sticky bottom-0 z-20 border-t border-line bg-paper/95 backdrop-blur lg:hidden">
+    <nav className="sticky bottom-0 z-20 mt-auto border-t border-line bg-paper/95 backdrop-blur md:hidden">
       <div className="grid grid-cols-5 items-end px-1">
         {TABS.map(({ href, label, icon: Icon, create }) => {
           const active = pathname === href || (!create && pathname.startsWith(`${href}/`));

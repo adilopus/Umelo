@@ -342,10 +342,10 @@ export function AssistantPanel() {
         aria-expanded={open}
         aria-controls="assistant-panel"
         aria-label={open ? "Закрыть помощника" : "Открыть помощника UMELO"}
-        className="fixed bottom-20 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-night px-4 text-sm font-bold text-white shadow-pop transition hover:-translate-y-0.5 hover:bg-night-soft lg:bottom-6 lg:right-6 lg:h-14 lg:px-5"
+        className="fixed bottom-20 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-night px-4 text-sm font-bold text-white shadow-pop transition hover:-translate-y-0.5 hover:bg-night-soft md:bottom-6 md:right-6 md:h-14 md:px-5"
       >
         {open ? <X size={18} /> : <Sparkles size={18} className="text-accent" />}
-        <span className="hidden lg:inline">{open ? "Закрыть" : "Помощник"}</span>
+        <span className="hidden md:inline">{open ? "Закрыть" : "Помощник"}</span>
       </button>
 
       {open && (
@@ -356,7 +356,7 @@ export function AssistantPanel() {
           aria-modal={false}
           data-status={sending ? "sending" : "idle"}
           onKeyDown={onPanelKeyDown}
-          className="fixed inset-x-3 bottom-36 z-40 flex max-h-[65vh] flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-pop lg:inset-x-auto lg:bottom-24 lg:right-6 lg:max-h-[560px] lg:w-[380px]"
+          className="fixed inset-x-3 bottom-36 z-40 flex max-h-[65vh] flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-pop md:inset-x-auto md:bottom-24 md:right-6 md:max-h-[560px] md:w-[380px]"
         >
           <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
             <div>
@@ -453,7 +453,7 @@ export function AssistantPanel() {
                         data-testid="assistant-copy"
                         onClick={() => void copyMessage(message)}
                         aria-label={copiedId === message.id ? "Скопировано" : "Скопировать ответ"}
-                        className="mt-1 inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-ink-faint transition hover:bg-surface hover:text-ink focus-visible:bg-surface focus-visible:text-ink lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+                        className="mt-1 inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-ink-faint transition hover:bg-surface hover:text-ink focus-visible:bg-surface focus-visible:text-ink md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
                       >
                         {copiedId === message.id ? (
                           <>

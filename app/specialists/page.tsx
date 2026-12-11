@@ -12,6 +12,7 @@ import { SPECIALIST_ME } from "@/lib/mockSpecialists";
 import { pluralize } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageShell } from "@/components/ui/PageShell";
+import { BottomNav } from "@/components/BottomNav";
 import { isString, useSessionState } from "@/lib/sessionState";
 
 const FILTERS = [
@@ -104,7 +105,7 @@ export default function SpecialistsPage() {
   }
 
   return (
-    <main>
+    <main className="flex flex-1 flex-col">
       <PageShell>
         <PageHeader
           eyebrow="Люди UMELO"
@@ -114,7 +115,7 @@ export default function SpecialistsPage() {
             role === "master" ? (
               <Link
                 href="/offers"
-                className="hidden rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-ink lg:block"
+                className="hidden rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-ink md:block"
               >
                 Мои предложения
               </Link>
@@ -129,8 +130,8 @@ export default function SpecialistsPage() {
           </div>
         )}
 
-        <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-line bg-paper px-4 py-3 lg:w-96">
+        <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-line bg-paper px-4 py-3 md:w-96">
             <Search size={17} className="shrink-0 text-ink-faint" />
             <input
               value={query}
@@ -289,6 +290,8 @@ export default function SpecialistsPage() {
           </div>
         )}
       </PageShell>
+
+      <BottomNav />
 
       {proposing && (
         <ProposeWorkModal

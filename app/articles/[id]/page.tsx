@@ -55,10 +55,13 @@ export default function ArticleDetailPage() {
   const clicksCount = Number.isFinite(article.clicks) ? article.clicks : 0;
 
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-12">
+        {/* Читательская колонка: на широком экране статья не растягивается на
+            всю ширину — обложка и текст идут в одной удобной колонке. */}
+        <div className="mx-auto w-full max-w-content">
         <PageHeader back fallbackHref="/articles" title={article.title} />
-        <div className="relative aspect-[16/9] w-full bg-ink">
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-ink">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={article.coverUrl} alt="" className="h-full w-full object-cover" />
           <span className="absolute left-3 top-3 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-semibold text-white">
@@ -71,14 +74,11 @@ export default function ArticleDetailPage() {
           )}
         </div>
 
-        <div className="space-y-4 px-4 pb-4 pt-6 sm:px-6 lg:px-8">
+        <div className="space-y-4 pt-6">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-ok">
               {topicLabel(article.topic)}
             </p>
-            <h1 className="mt-1 font-display text-xl font-extrabold text-ink">
-              {article.title}
-            </h1>
             <p className="mt-1 text-xs text-ink-faint">
               {article.authorName} · {formatDate(article.createdAt)}
             </p>
@@ -131,6 +131,7 @@ export default function ArticleDetailPage() {
               <PlayCircle size={16} /> Смотреть видео
             </button>
           )}
+        </div>
         </div>
       </PageShell>
     </main>

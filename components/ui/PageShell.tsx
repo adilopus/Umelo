@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
  * (`max-w-shell` + `px-6`), поэтому логотип, заголовок раздела и первый ряд
  * карточек стоят на одной вертикали при любой ширине окна.
  */
-export const PAGE_GUTTER = "px-4 sm:px-6 lg:px-6";
+export const PAGE_GUTTER = "px-4 sm:px-6";
 
 export function PageShell({
   children,
@@ -24,7 +24,7 @@ export function PageShell({
   padBottom?: string;
 }) {
   return (
-    <div className={`mx-auto w-full max-w-shell ${PAGE_GUTTER} pt-6 lg:pt-8 ${padBottom} ${className}`}>
+    <div className={`mx-auto w-full max-w-shell ${PAGE_GUTTER} pt-6 md:pt-8 ${padBottom} ${className}`}>
       {children}
     </div>
   );

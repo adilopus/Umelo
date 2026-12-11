@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
  * Горизонтально прокручиваемый ряд со стрелками по краям — только на десктопе
- * (`lg` и шире): на мобильном свайп пальцем и так естественен, а стрелки там
+ * (`md` и шире): на мобильном свайп пальцем и так естественен, а стрелки там
  * только занимали бы место. Стрелки скрываются/блокируются на границах
  * прокрутки, чтобы не тыкать в пустоту.
  */
@@ -55,7 +55,7 @@ export function ScrollRow({
         disabled={!canLeft}
         aria-label="Прокрутить влево"
         tabIndex={canLeft ? 0 : -1}
-        className={`hidden shrink-0 rounded-full border p-1.5 transition lg:flex ${
+        className={`hidden shrink-0 rounded-full border p-1.5 transition md:flex ${
           canLeft
             ? "border-line text-ink-soft hover:bg-surface hover:text-ink"
             : "cursor-not-allowed border-line text-ink-faint opacity-30"
@@ -77,7 +77,7 @@ export function ScrollRow({
         disabled={!canRight}
         aria-label="Прокрутить вправо"
         tabIndex={canRight ? 0 : -1}
-        className={`hidden shrink-0 rounded-full border p-1.5 transition lg:flex ${
+        className={`hidden shrink-0 rounded-full border p-1.5 transition md:flex ${
           canRight
             ? "border-line text-ink-soft hover:bg-surface hover:text-ink"
             : "cursor-not-allowed border-line text-ink-faint opacity-30"

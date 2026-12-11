@@ -149,7 +149,7 @@ export default function OrdersCatalogPage() {
   }
 
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-12">
         <PageHeader
           eyebrow="Создавай, реализовывай!"
@@ -159,7 +159,7 @@ export default function OrdersCatalogPage() {
             role === "master" ? (
               <Link
                 href="/my-orders"
-                className="hidden shrink-0 rounded-xl bg-accent-soft px-3 py-2 text-xs font-bold text-accent-ink lg:block"
+                className="hidden shrink-0 rounded-xl bg-accent-soft px-3 py-2 text-xs font-bold text-accent-ink md:block"
               >
                 Мои отклики
               </Link>
@@ -417,7 +417,7 @@ export default function OrdersCatalogPage() {
             }
           />
         ) : (
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-4">
             {result.map((order) => (
               <OrderCard
                 key={order.id}

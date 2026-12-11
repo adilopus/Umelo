@@ -122,7 +122,7 @@ function ProjectView({ project }: { project: FeedProject }) {
           <ArrowLeft size={15} /> Все проекты
         </Link>
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_360px]">
           <section>
             <div className="relative overflow-hidden rounded-[26px] bg-[#20231f] shadow-card">
               <div className="aspect-[16/10] w-full sm:aspect-[16/9]">
@@ -213,7 +213,7 @@ function ProjectView({ project }: { project: FeedProject }) {
             </section>
           </section>
 
-          <aside className="lg:sticky lg:top-28 lg:self-start">
+          <aside className="md:sticky md:top-28 md:self-start">
             <div className="rounded-[24px] border border-line bg-paper p-5 shadow-card">
               <div className="flex items-center gap-3"><img src={crew[0].image} alt="" className="h-12 w-12 rounded-full object-cover" /><div><p className="text-sm font-extrabold text-ink">{project.author}</p><p className="mt-0.5 text-xs text-ink-soft">{project.authorRole}</p><p className="mt-1 flex items-center gap-1 text-xs text-ink-faint"><Star size={10} fill="currentColor" className="text-accent-ink" /> {crew[0].rating} · {project.likes * 2} отзывов</p></div></div>
               <div className="mt-5 grid grid-cols-2 gap-2"><div className="rounded-xl bg-surface p-3"><p className="text-xs text-ink-faint">Проектов</p><p className="mt-1 text-sm font-extrabold">{projectCount}</p></div><div className="rounded-xl bg-surface p-3"><p className="text-xs text-ink-faint">Темы</p><p className="mt-1 text-sm font-extrabold">{project.topics.length}</p></div></div>

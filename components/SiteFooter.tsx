@@ -13,15 +13,15 @@ import { legalDocs } from "@/lib/legalDocs";
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-line bg-surface">
-      <div className="mx-auto flex w-full max-w-shell flex-col gap-3 px-4 py-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-6">
-        <p className="text-xs text-ink-faint lg:text-sm">© 2026 UMELO</p>
+      <div className="mx-auto flex w-full max-w-shell flex-col gap-3 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between md:px-6">
+        <p className="text-xs text-ink-faint md:text-sm">© 2026 UMELO</p>
 
         <nav aria-label="Документы" className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {legalDocs.map((doc) => (
             <Link
               key={doc.slug}
               href={`/documents/${doc.slug}`}
-              className="inline-flex items-center py-1.5 text-xs text-ink-soft underline-offset-4 transition hover:text-ink hover:underline lg:text-sm"
+              className="inline-flex items-center py-1.5 text-xs text-ink-soft underline-offset-4 transition hover:text-ink hover:underline md:text-sm"
             >
               {doc.navTitle}
             </Link>

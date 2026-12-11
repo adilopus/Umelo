@@ -5,6 +5,7 @@ import { ArrowRight, BriefcaseBusiness, FileText, ImagePlus, PackagePlus, Search
 import { useAppStore } from "@/lib/store";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageShell } from "@/components/ui/PageShell";
+import { BottomNav } from "@/components/BottomNav";
 
 const OPTIONS = {
   customer: [
@@ -33,7 +34,7 @@ export default function CreatePage() {
   const options = OPTIONS[role];
 
   return (
-    <main>
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-10">
         <PageHeader
           eyebrow="UMELO"
@@ -41,7 +42,7 @@ export default function CreatePage() {
           subtitle="Выберите действие в соответствии с вашей ролью."
         />
 
-        <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-7 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {options.map(({ title, text, href, icon: Icon }) => (
             <Link key={href} href={href} className="group rounded-2xl border border-line bg-paper p-5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-card-hover">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-ink">
@@ -64,6 +65,8 @@ export default function CreatePage() {
           <p className="mt-1 text-xs leading-5 text-white/60">Для существующего заказа специалист выбирается отдельно — через раздел «Специалисты» или страницу самого заказа.</p>
         </div>
       </PageShell>
+
+      <BottomNav />
     </main>
   );
 }

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
  */
 export default function DocumentsPage() {
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-12">
         <PageHeader
           back
@@ -28,7 +28,7 @@ export default function DocumentsPage() {
           subtitle="Правила площадки, соглашение и документация."
         />
 
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {legalDocs.map((doc) => (
             <li key={doc.slug} className="flex">
               <Link

@@ -152,7 +152,7 @@ export default function PortfolioPage() {
 
   if (role !== "master") {
     return (
-      <main className="flex-1">
+      <main className="flex flex-1 flex-col">
         <PageShell padBottom="pb-10">
           <p className="text-sm text-ink-soft">
             Портфолио заполняет исполнитель. Посмотреть работы мастеров можно в
@@ -171,7 +171,7 @@ export default function PortfolioPage() {
   }
 
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-12">
         <PageHeader
           title="Моё портфолио"
@@ -180,7 +180,7 @@ export default function PortfolioPage() {
             <>
               <Link
                 href="/specialists/me"
-                className="hidden rounded-xl bg-accent-soft px-3 py-2 text-xs font-bold text-accent-ink lg:block"
+                className="hidden rounded-xl bg-accent-soft px-3 py-2 text-xs font-bold text-accent-ink md:block"
               >
                 Как видят заказчики
               </Link>

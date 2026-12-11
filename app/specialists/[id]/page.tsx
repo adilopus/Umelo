@@ -217,7 +217,7 @@ export default function SpecialistDetailPage() {
           <ArrowLeft size={15} /> Все специалисты
         </Link>
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_340px]">
           <section className="space-y-5">
             <div className="rounded-[24px] border border-line bg-paper p-5 sm:p-7">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -413,7 +413,7 @@ export default function SpecialistDetailPage() {
             </div>
           </section>
 
-          <aside className="lg:sticky lg:top-28 lg:self-start">
+          <aside className="md:sticky md:top-28 md:self-start">
             <div className="rounded-[24px] border border-line bg-paper p-5 shadow-card">
               <p className="flex items-center gap-2 text-xs text-ink-soft">
                 <BriefcaseBusiness size={14} className="text-accent-ink" /> {specialist.profession}

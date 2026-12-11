@@ -6,6 +6,7 @@ import { useAppStore } from "@/lib/store";
 import { formatOrderDate } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageShell } from "@/components/ui/PageShell";
+import { BottomNav } from "@/components/BottomNav";
 
 export default function OffersPage() {
   const role = useAppStore((s) => s.role);
@@ -16,7 +17,7 @@ export default function OffersPage() {
 
   if (role !== "master") {
     return (
-      <main>
+      <main className="flex flex-1 flex-col">
         <PageShell padBottom="pb-10">
           <div className="rounded-2xl border border-line bg-paper p-6 text-center">
             <h1 className="font-display text-xl font-extrabold">Только для исполнителей</h1>
@@ -24,6 +25,7 @@ export default function OffersPage() {
             <Link href="/profile" className="mt-4 inline-block rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-night">Сменить роль</Link>
           </div>
         </PageShell>
+        <BottomNav />
       </main>
     );
   }
@@ -32,14 +34,14 @@ export default function OffersPage() {
   const archived = offers.filter((o) => o.status === "accepted" || o.status === "declined" || o.status === "cancelled");
 
   return (
-    <main>
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-10">
         <PageHeader
           eyebrow="Для специалиста"
           title="Предложения"
           subtitle="Заказчики могут предложить вам уже опубликованный заказ."
           actions={
-            <Link href="/my-orders" className="hidden rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold lg:block">
+            <Link href="/my-orders" className="hidden rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-semibold md:block">
               Мои отклики
             </Link>
           }
@@ -108,6 +110,8 @@ export default function OffersPage() {
           </section>
         )}
       </PageShell>
+
+      <BottomNav />
     </main>
   );
 }

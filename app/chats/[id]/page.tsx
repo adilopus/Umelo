@@ -41,7 +41,7 @@ export default function ChatPage() {
   }
 
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-4">
         <PageHeader
           back

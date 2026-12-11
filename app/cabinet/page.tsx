@@ -106,7 +106,7 @@ export default function CabinetPage() {
   ];
 
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-12">
         <PageHeader title="Личный кабинет">
           <div className="flex gap-1 overflow-x-auto border-b border-line no-scrollbar">
