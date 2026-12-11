@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
@@ -64,6 +64,57 @@ const PREMISE_OPTIONS: { id: PremiseType; label: string }[] = [
   { id: "country", label: "Загородный объект" },
 ];
 
+const DRAFT_KEY = "umelo-order-draft-v1";
+const LAST_STEP_WITHOUT_MEDIA = 5;
+
+// Черновик хранит только текст и числа. Фото и документы — data URL на
+// мегабайты: их в sessionStorage не кладём, иначе хранилище переполнится.
+type OrderDraft = {
+  step: number;
+  category: string | null;
+  subcategory: string | null;
+  serviceName: string | null;
+  areaSqm: number;
+  areaOver1000: boolean;
+  address: string;
+  premise: PremiseType;
+  condition: ConditionType;
+  budgetMin: number;
+  budgetMax: number;
+  perSqmEnabled: boolean;
+  budgetPerSqmMin: number;
+  budgetPerSqmMax: number;
+  deadlineDays: number;
+  description: string;
+};
+
+function inRange(value: unknown, min: number, max: number): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
+}
+
+function isOrderDraft(value: unknown): value is OrderDraft {
+  if (!value || typeof value !== "object") return false;
+  const draft = value as Record<string, unknown>;
+
+  if (!inRange(draft.step, 0, STEP_LABELS.length - 1)) return false;
+  if (typeof draft.category !== "string" && draft.category !== null) return false;
+  if (typeof draft.subcategory !== "string" && draft.subcategory !== null) return false;
+  if (typeof draft.serviceName !== "string" && draft.serviceName !== null) return false;
+  if (typeof draft.address !== "string" || typeof draft.description !== "string") return false;
+  if (typeof draft.areaOver1000 !== "boolean" || typeof draft.perSqmEnabled !== "boolean") return false;
+  if (!PREMISE_OPTIONS.some((option) => option.id === draft.premise)) return false;
+  if (draft.condition !== "rough" && draft.condition !== "finished") return false;
+
+  if (!inRange(draft.areaSqm, 1, 100_000)) return false;
+  if (!inRange(draft.budgetMin, 0, 1_000_000_000)) return false;
+  if (!inRange(draft.budgetMax, 0, 1_000_000_000)) return false;
+  if (!inRange(draft.budgetPerSqmMin, 0, 10_000_000)) return false;
+  if (!inRange(draft.budgetPerSqmMax, 0, 10_000_000)) return false;
+  if (!inRange(draft.deadlineDays, 1, 3650)) return false;
+
+  return true;
+}
+
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -105,6 +156,149 @@ export default function NewOrderPage() {
   const [documents, setDocuments] = useState<OrderDocument[]>([]);
   const [uploadWarning, setUploadWarning] = useState<string | null>(null);
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const publishedRef = useRef(false);
+
+  // Восстановление черновика. Сверяемся со справочником: если категория или
+  // услуга из него исчезли, откатываемся к первому неполному шагу, а не
+  // показываем экран с вариантами, которых больше нет.
+  useEffect(() => {
+    if (publishedRef.current) return;
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (!isOrderDraft(parsed)) return;
+
+      const restoredCategory =
+        parsed.category && CATEGORIES.some((item) => item.name === parsed.category)
+          ? parsed.category
+          : null;
+      const restoredSubcategory =
+        restoredCategory &&
+        parsed.subcategory &&
+        getSubcategories(restoredCategory).includes(parsed.subcategory)
+          ? parsed.subcategory
+          : null;
+      const restoredService =
+        restoredCategory &&
+        restoredSubcategory &&
+        parsed.serviceName &&
+        getServices(restoredCategory, restoredSubcategory).some(
+          (entry) => entry.service_name === parsed.serviceName
+        )
+          ? parsed.serviceName
+          : null;
+
+      // Фото не сохраняются, поэтому шаг «Проверка» без них бессмысленен.
+      let restoredStep = Math.min(parsed.step, LAST_STEP_WITHOUT_MEDIA);
+      if (!restoredCategory) restoredStep = 0;
+      else if (!restoredSubcategory) restoredStep = Math.min(restoredStep, 1);
+      else if (!restoredService) restoredStep = Math.min(restoredStep, 2);
+
+      setCategory(restoredCategory);
+      setSubcategory(restoredSubcategory);
+      setServiceName(restoredService);
+      setAreaSqm(parsed.areaSqm);
+      setAreaOver1000(parsed.areaOver1000);
+      setAddress(parsed.address);
+      setPremise(parsed.premise);
+      setCondition(parsed.condition);
+      setBudgetMin(parsed.budgetMin);
+      setBudgetMax(parsed.budgetMax);
+      setPerSqmEnabled(parsed.perSqmEnabled);
+      setBudgetPerSqmMin(parsed.budgetPerSqmMin);
+      setBudgetPerSqmMax(parsed.budgetPerSqmMax);
+      setDeadlineDays(parsed.deadlineDays);
+      setDescription(parsed.description);
+      setStep(restoredStep);
+      setDraftRestored(true);
+    } catch {
+      // Битый черновик или нет доступа к хранилищу — начинаем с чистого листа.
+    }
+  }, []);
+
+  // Сохраняем с задержкой, чтобы не писать в хранилище на каждый символ.
+  // Пустой черновик не пишем: иначе при следующем заходе появится ложное
+  // «восстановлено».
+  useEffect(() => {
+    if (publishedRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      if (category === null) return;
+      const draft: OrderDraft = {
+        step,
+        category,
+        subcategory,
+        serviceName,
+        areaSqm: Number.isFinite(areaSqm) ? areaSqm : 50,
+        areaOver1000,
+        address,
+        premise,
+        condition,
+        budgetMin: Number.isFinite(budgetMin) ? budgetMin : 0,
+        budgetMax: Number.isFinite(budgetMax) ? budgetMax : 0,
+        perSqmEnabled,
+        budgetPerSqmMin: Number.isFinite(budgetPerSqmMin) ? budgetPerSqmMin : 0,
+        budgetPerSqmMax: Number.isFinite(budgetPerSqmMax) ? budgetPerSqmMax : 0,
+        deadlineDays: Number.isFinite(deadlineDays) ? deadlineDays : 1,
+        description,
+      };
+      try {
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      } catch {
+        // Нет места или доступа — черновик просто не сохранится.
+      }
+    }, 250);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    step,
+    category,
+    subcategory,
+    serviceName,
+    areaSqm,
+    areaOver1000,
+    address,
+    premise,
+    condition,
+    budgetMin,
+    budgetMax,
+    perSqmEnabled,
+    budgetPerSqmMin,
+    budgetPerSqmMax,
+    deadlineDays,
+    description,
+  ]);
+
+  function clearDraft() {
+    try {
+      sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // Хранилище недоступно — сбрасываем хотя бы поля формы.
+    }
+    setStep(0);
+    setCategory(null);
+    setSubcategory(null);
+    setServiceName(null);
+    setAreaSqm(50);
+    setAreaOver1000(false);
+    setAddress("");
+    setPremise("secondary");
+    setCondition("rough");
+    setBudgetMin(20000);
+    setBudgetMax(50000);
+    setPerSqmEnabled(false);
+    setBudgetPerSqmMin(500);
+    setBudgetPerSqmMax(1500);
+    setDeadlineDays(7);
+    setDescription("");
+    setMedia([]);
+    setDocuments([]);
+    setUploadWarning(null);
+    setPublishError(null);
+    setDraftRestored(false);
+  }
 
   const subcategories = category ? getSubcategories(category) : [];
   const services = category && subcategory ? getServices(category, subcategory) : [];
@@ -191,6 +385,14 @@ export default function NewOrderPage() {
     setPublishError(null);
     try {
       addOrder(order);
+      // Заказ уже создан: черновик больше не нужен и не должен всплыть при
+      // следующем открытии формы. publishedRef гасит и отложенную запись.
+      publishedRef.current = true;
+      try {
+        sessionStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // Хранилище недоступно — очистка не критична, заказ уже создан.
+      }
       router.push(`/orders/${order.id}`);
     } catch (err) {
       // Хранилище браузера переполнено даже после автоматической очистки —
@@ -204,7 +406,7 @@ export default function NewOrderPage() {
   return (
     <main className="flex flex-1 flex-col">
       <PageShell padBottom="pb-8">
-        <header className="flex items-center gap-3 border-b border-line pb-3 lg:hidden">
+        <header className="flex items-center gap-3 border-b border-line pb-3 md:hidden">
           <button
             onClick={() => (step === 0 ? router.push("/feed") : setStep(step - 1))}
             className="-m-2 rounded-full p-2 text-ink-soft active:bg-surface"
@@ -225,11 +427,11 @@ export default function NewOrderPage() {
           </div>
         </header>
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-8">
+      <div className="mt-5 grid gap-6 md:grid-cols-[256px_minmax(0,1fr)] md:gap-8">
       {/* Десктоп: боковая панель шагов вместо тонкой полоски прогресса —
           удобнее для мыши, видно все шаги сразу, можно вернуться на
           пройденный шаг кликом. */}
-      <aside className="hidden shrink-0 lg:block">
+      <aside className="hidden shrink-0 md:block">
         <button
           onClick={() => router.push("/feed")}
           className="mb-5 flex items-center gap-1.5 text-sm text-ink-soft transition hover:text-ink"
@@ -272,11 +474,28 @@ export default function NewOrderPage() {
         </div>
       </aside>
 
-      <div className="flex flex-1 flex-col lg:rounded-2xl lg:border lg:border-line lg:bg-paper lg:shadow-card">
+      <div className="flex flex-1 flex-col md:rounded-2xl md:border md:border-line md:bg-paper md:shadow-card">
       <div className="flex-1 pb-5">
+        {draftRestored && (
+          <div
+            data-testid="draft-restored"
+            className="mb-4 flex flex-col gap-2 rounded-xl border border-accent bg-accent-soft px-3 py-2.5 text-xs text-accent-ink sm:flex-row sm:items-center sm:justify-between"
+            role="status"
+          >
+            <span>Черновик восстановлен — можно продолжить с того же места.</span>
+            <button
+              type="button"
+              data-testid="draft-reset"
+              onClick={clearDraft}
+              className="shrink-0 self-start rounded-lg border border-accent px-2.5 py-1 font-semibold transition hover:bg-accent hover:text-night sm:self-auto"
+            >
+              Начать заново
+            </button>
+          </div>
+        )}
         {/* Шаг 0: категория */}
         {step === 0 && (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
             {CATEGORIES.map((cat) => {
               const Icon = ICONS[cat.icon];
               const active = category === cat.name;
@@ -692,7 +911,7 @@ export default function NewOrderPage() {
         )}
       </div>
 
-      <footer className="border-t border-line py-3 lg:py-5">
+      <footer className="border-t border-line py-3 md:py-5">
         {publishError && (
           <p className="mb-2 rounded-lg bg-danger-soft px-3 py-2 text-xs text-danger">
             {publishError}
@@ -702,18 +921,21 @@ export default function NewOrderPage() {
           <button
             disabled={!canNext}
             onClick={() => setStep(step + 1)}
-            className="w-full rounded-xl bg-accent py-3 text-center font-semibold text-night transition disabled:opacity-40 lg:w-auto lg:px-10"
+            className="w-full rounded-xl bg-accent py-3 text-center font-semibold text-night transition disabled:opacity-40 md:w-auto md:px-10"
           >
             Далее
           </button>
         ) : (
           <button
             onClick={publish}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-center font-semibold text-night lg:w-auto lg:px-10"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-center font-semibold text-night md:w-auto md:px-10"
           >
             <Check size={18} /> Опубликовать
           </button>
         )}
+        <p className="mt-2 text-center text-[11px] leading-relaxed text-ink-faint md:text-left">
+          Черновик сохраняется в этом браузере, без фото и документов.
+        </p>
       </footer>
       </div>
       </div>
